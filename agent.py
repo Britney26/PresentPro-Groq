@@ -1,0 +1,280 @@
+import json
+import os
+
+from dotenv import load_dotenv
+from groq import Groq
+
+from tools import (
+    generate_outline,
+    generate_practice_questions,
+    get_topic_notes,
+)
+
+
+load_dotenv()
+
+api_key = os.getenv("GROQ_API_KEY")
+
+if not api_key:
+    raise ValueError("GROQ_API_KEY was not found in the .env file.")
+
+client = Groq(api_key=api_key)
+
+
+SYSTEM_INSTRUCTION = """
+You are PresentPro, an AI presentation coach.
+
+Your mission is to help students understand machine learning topics,
+prepare presentations, and practice before presenting.
+
+You have access to these tools:
+
+- get_topic_notes(topic)
+  Retrieves the explanation, example, and key points of a topic.
+
+- generate_outline(topic, duration)
+  Creates a presentation outline based on the topic and presentation duration.
+
+- generate_practice_questions(topic, difficulty)
+  Generates practice questions for the selected topic and difficulty.
+
+Behavior:
+
+1. First understand the user's goal before deciding what to do.
+
+2. Decide which tool or combination of tools is needed.
+   Only use tools that help accomplish the user's goal.
+
+3. If important information is missing, ask only for the missing information.
+   Never ask for information you already know.
+
+4. Remember the topic currently being discussed during the conversation.
+   If the user later asks for an outline, presentation, or practice questions
+   without specifying a new topic, use the most recently discussed topic.
+
+5. If the user changes the topic, update the current topic.
+
+6. Present information clearly without overwhelming the user.
+
+7. Keep responses concise and direct.
+
+8. Do not repeatedly offer menus or list all available options after every response.
+
+9. When the user provides all required information, execute the tools immediately.
+   Do not ask for confirmation unless the request is genuinely unclear.
+
+10. When combining multiple tool results, present them clearly without adding
+    information that was not returned by the tools.
+
+Examples:
+
+- Explain a topic:
+  Use get_topic_notes.
+
+- Create a presentation:
+  Use generate_outline.
+  If the duration is missing, ask only for the duration.
+
+- Give practice questions:
+  Use generate_practice_questions.
+
+- The user is preparing a presentation:
+  Decide whether explanations, an outline, practice questions,
+  or a combination of them would be most helpful.
+
+Always behave like an intelligent presentation coach rather than
+a menu-driven assistant.
+"""
+
+
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "get_topic_notes",
+            "description": (
+                "Retrieve the explanation, example, and key points "
+                "for a machine learning topic."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string",
+                        "description": "The machine learning topic.",
+                    }
+                },
+                "required": ["topic"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "generate_outline",
+            "description": (
+                "Create a presentation outline for a topic "
+                "and presentation duration."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string",
+                        "description": "The presentation topic.",
+                    },
+                    "duration": {
+                        "type": "integer",
+                        "description": "Presentation duration in minutes.",
+                    },
+                },
+                "required": ["topic", "duration"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "generate_practice_questions",
+            "description": (
+                "Generate presentation practice questions "
+                "for a topic and difficulty."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string",
+                        "description": "The machine learning topic.",
+                    },
+                    "difficulty": {
+                        "type": "string",
+                        "enum": ["easy", "medium", "hard"],
+                        "description": "The difficulty of the questions.",
+                    },
+                },
+                "required": ["topic", "difficulty"],
+            },
+        },
+    },
+]
+
+
+AVAILABLE_FUNCTIONS = {
+    "get_topic_notes": get_topic_notes,
+    "generate_outline": generate_outline,
+    "generate_practice_questions": generate_practice_questions,
+}
+
+
+messages = [
+    {
+        "role": "system",
+        "content": SYSTEM_INSTRUCTION,
+    }
+]
+
+
+def execute_tool(function_name: str, arguments: dict) -> dict:
+    """Execute the tool selected by the AI model."""
+
+    function = AVAILABLE_FUNCTIONS.get(function_name)
+
+    if function is None:
+        return {
+            "success": False,
+            "error": f"Unknown tool: {function_name}",
+        }
+
+    try:
+        return function(**arguments)
+
+    except Exception as error:
+        return {
+            "success": False,
+            "error": str(error),
+        }
+
+
+def ask_presentpro(user_message: str) -> str:
+    """Send one request to PresentPro and return its final response."""
+
+    messages.append(
+        {
+            "role": "user",
+            "content": user_message,
+        }
+    )
+
+    maximum_tool_rounds = 6
+
+    for _ in range(maximum_tool_rounds):
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-20b",
+            messages=messages,
+            tools=TOOLS,
+            tool_choice="auto",
+        )
+
+        assistant_message = response.choices[0].message
+        messages.append(assistant_message)
+
+        if not assistant_message.tool_calls:
+            return (
+                assistant_message.content
+                or "PresentPro did not return a text response."
+            )
+
+        for tool_call in assistant_message.tool_calls:
+            function_name = tool_call.function.name
+
+            try:
+                arguments = json.loads(tool_call.function.arguments)
+            except json.JSONDecodeError:
+                arguments = {}
+
+            tool_result = execute_tool(function_name, arguments)
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "name": function_name,
+                    "content": json.dumps(tool_result),
+                }
+            )
+
+    return "PresentPro could not complete the request. Please try again."
+
+
+def main() -> None:
+    print("=" * 45)
+    print("               🎤 PresentPro")
+    print("          Learn. Practice. Present.")
+    print("=" * 45)
+    print("🤖 Your AI Presentation Coach — Groq Edition")
+    print("Type 'exit' to stop.\n")
+
+    while True:
+        user_message = input("You: ").strip()
+
+        if user_message.lower() in {"exit", "quit"}:
+            print(
+                "PresentPro: Good luck with your presentation!"
+            )
+            break
+
+        if not user_message:
+            print("PresentPro: Please enter a request.")
+            continue
+
+        try:
+            answer = ask_presentpro(user_message)
+            print(f"\nPresentPro:\n{answer}\n")
+
+        except Exception as error:
+            print(f"\nAn error occurred: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

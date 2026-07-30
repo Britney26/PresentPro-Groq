@@ -1,0 +1,345 @@
+{
+  "linear regression": {
+    "title": "Linear Regression",
+    "explanation": "Linear regression is a supervised machine learning algorithm used to predict a continuous numerical value. It finds a line that best represents the relationship between input features and the target value.",
+    "example": "Predicting the price of a house based on its size.",
+    "key_points": [
+      "It predicts continuous values.",
+      "It is a supervised learning algorithm.",
+      "It models a relationship between input and output variables.",
+      "Examples include predicting house prices, salaries, and sales."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What type of values does Linear Regression predict?",
+          "answer": "Continuous numerical values."
+        }
+      ],
+      "medium": [
+        {
+          "question": "Why is Linear Regression suitable for house price prediction?",
+          "answer": "Because house price is a continuous numerical value."
+        }
+      ],
+      "hard": [
+        {
+          "question": "What assumptions should Linear Regression satisfy to perform well?",
+          "answer": "Linearity, independence, homoscedasticity, normality of residuals, and little multicollinearity."
+        }
+      ]
+    }
+  },
+  "logistic regression": {
+    "title": "Logistic Regression",
+    "explanation": "Logistic regression is a supervised machine learning algorithm mainly used for classification. It estimates the probability that an input belongs to a particular class.",
+    "example": "Predicting whether an email is spam or not spam.",
+    "key_points": [
+      "It is mainly used for classification.",
+      "It produces a probability between zero and one.",
+      "A threshold can convert the probability into a class.",
+      "Examples include spam detection and disease classification."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What is Logistic Regression mainly used for?",
+          "answer": "Classification."
+        }
+      ],
+      "medium": [
+        {
+          "question": "What does Logistic Regression output before assigning a class?",
+          "answer": "A probability between zero and one."
+        }
+      ],
+      "hard": [
+        {
+          "question": "Why is Logistic Regression called regression even though it performs classification?",
+          "answer": "Because it first calculates a continuous probability and then converts that probability into a class using a threshold."
+        }
+      ]
+    }
+  },
+  "decision trees": {
+    "title": "Decision Trees",
+    "explanation": "Decision Trees are supervised machine learning algorithms used for both classification and regression. They make decisions by asking a sequence of questions about the data and following branches until reaching a final prediction.",
+    "example": "A bank deciding whether to approve a loan based on a customer's income, credit score, and debt.",
+    "key_points": [
+      "Used for both classification and regression.",
+      "Makes decisions using if-then rules.",
+      "Easy to visualize and interpret.",
+      "Can overfit if the tree becomes too deep.",
+      "It can perform regression by predicting a numerical value at each leaf, usually based on the average target value of the samples in that leaf."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "Can Decision Trees be used for both classification and regression?",
+          "answer": "Yes, they can be used for both tasks."
+        }
+      ],
+      "medium": [
+        {
+          "question": "Why are Decision Trees considered interpretable models?",
+          "answer": "Because the sequence of decisions can be visualized and easily followed by humans."
+        }
+      ],
+      "hard": [
+        {
+          "question": "How can a Decision Tree be used for regression?",
+          "answer": "It splits the data using decision rules and predicts a continuous numerical value at each final leaf, often using the average target value of the training samples in that leaf."
+        }
+      ]
+    }
+  },
+  "random forest": {
+    "title": "Random Forest",
+    "explanation": "Random Forest is an ensemble learning algorithm that combines the predictions of many Decision Trees to improve accuracy and reduce overfitting.",
+    "example": "Predicting house prices by averaging the predictions of many Decision Trees.",
+    "key_points": [
+      "It is an ensemble learning algorithm.",
+      "It combines multiple Decision Trees.",
+      "Produces more accurate predictions than a single tree.",
+      "Reduces overfitting by averaging many trees.",
+      "For regression, it averages the numerical predictions produced by multiple Decision Trees."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What does Random Forest combine?",
+          "answer": "Multiple Decision Trees."
+        }
+      ],
+      "medium": [
+        {
+          "question": "Why is Random Forest usually more accurate than a single Decision Tree?",
+          "answer": "Because it combines the predictions of many trees, reducing errors and improving generalization."
+        }
+      ],
+      "hard": [
+        {
+          "question": "How does Random Forest perform regression?",
+          "answer": "Each Decision Tree predicts a numerical value, and the Random Forest averages those predictions to produce the final result."
+        }
+      ]
+    }
+  },
+  "neural networks": {
+    "title": "Neural Networks",
+    "explanation": "Neural Networks are supervised machine learning models inspired by the human brain. They consist of interconnected neurons organized into input, hidden, and output layers, allowing them to learn complex patterns from data.",
+    "example": "Voice assistants such as Siri and Alexa use neural networks to recognize and understand speech.",
+    "key_points": [
+      "They are inspired by the structure of the human brain.",
+      "They contain input, hidden, and output layers.",
+      "They learn by adjusting weights during training using backpropagation.",
+      "They are powerful but are often considered black-box models because their decision process is difficult to interpret."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What are the three main layers of a neural network?",
+          "answer": "Input layer, hidden layer, and output layer."
+        }
+      ],
+      "medium": [
+        {
+          "question": "Why are neural networks often called black-box models?",
+          "answer": "Because it is difficult to understand exactly how they reach their predictions."
+        }
+      ],
+      "hard": [
+        {
+          "question": "How does a neural network learn during training?",
+          "answer": "It adjusts its weights using backpropagation and gradient descent to reduce prediction errors."
+        }
+      ]
+    }
+  },
+  "cnn": {
+    "title": "Convolutional Neural Networks (CNN)",
+    "explanation": "Convolutional Neural Networks (CNNs) are a specialized type of neural network mainly used for image processing and computer vision. They automatically learn important visual features such as edges, shapes, and objects.",
+    "example": "Face recognition on smartphones uses CNNs to identify people's faces.",
+    "key_points": [
+      "Designed mainly for image and computer vision tasks.",
+      "Uses convolutional filters to detect visual features.",
+      "Pooling layers reduce the size of feature maps while keeping important information.",
+      "Common applications include image classification, facial recognition, and medical image analysis."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What type of data are CNNs mainly used for?",
+          "answer": "Images."
+        }
+      ],
+      "medium": [
+        {
+          "question": "What is the purpose of a convolutional filter?",
+          "answer": "It detects important visual features such as edges, textures, and shapes."
+        }
+      ],
+      "hard": [
+        {
+          "question": "Why are CNNs better than traditional neural networks for image processing?",
+          "answer": "Because they automatically extract spatial features while preserving relationships between nearby pixels."
+        }
+      ]
+    }
+  },
+  "tokenization": {
+    "title": "Tokenization",
+    "explanation": "Tokenization is the process of breaking text into smaller units called tokens. These tokens can be words, subwords, or individual characters, allowing AI models to process human language.",
+    "example": "The sentence 'I love AI' is tokenized into ['I', 'love', 'AI'] before being processed by the model.",
+    "key_points": [
+      "It is the first step in most Natural Language Processing (NLP) tasks.",
+      "A token can be a word, subword, or character.",
+      "Different tokenization methods are used depending on the language and model.",
+      "Tokenization converts human language into units that AI models can understand."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What is a token?",
+          "answer": "A token is a unit of text such as a word, subword, or character."
+        }
+      ],
+      "medium": [
+        {
+          "question": "Why is tokenization important?",
+          "answer": "Because AI models cannot directly process raw text, so it must first be divided into tokens."
+        }
+      ],
+      "hard": [
+        {
+          "question": "Why do modern language models often use subword tokenization instead of word tokenization?",
+          "answer": "Because subword tokenization can handle unknown words, reduce vocabulary size, and better represent different languages."
+        }
+      ]
+    }
+  },
+  "embeddings": {
+    "title": "Embeddings",
+    "explanation": "Embeddings are numerical vector representations of words or tokens. They allow AI models to capture the meaning and relationships between words by placing similar words close together in a mathematical space.",
+    "example": "The words 'king' and 'queen' have similar vector representations because they have similar meanings.",
+    "key_points": [
+      "Embeddings convert words into vectors of numbers.",
+      "Words with similar meanings have similar vector representations.",
+      "Vector embeddings capture semantic meaning.",
+      "Positional embeddings provide information about the order of words in a sentence."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What is an embedding?",
+          "answer": "A numerical vector that represents the meaning of a word or token."
+        }
+      ],
+      "medium": [
+        {
+          "question": "Why are embeddings useful?",
+          "answer": "They help AI models understand relationships and similarities between words."
+        }
+      ],
+      "hard": [
+        {
+          "question": "What is the difference between vector embeddings and positional embeddings?",
+          "answer": "Vector embeddings represent meaning, while positional embeddings tell the model where each token appears in the sequence."
+        }
+      ]
+    }
+  },
+  "rnn": {
+    "title": "Recurrent Neural Networks (RNN)",
+    "explanation": "Recurrent Neural Networks (RNNs) are neural networks designed to process sequential data. They remember information from previous inputs, making them suitable for tasks involving text, speech, and time-series data.",
+    "example": "Predicting the next word while typing a text message.",
+    "key_points": [
+      "Designed for sequential data.",
+      "Maintains a hidden state that carries information from previous inputs.",
+      "Can process text, speech, and time-series data.",
+      "Suffers from the vanishing gradient problem when processing long sequences."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What type of data are RNNs designed to process?",
+          "answer": "Sequential data such as text, speech, and time-series data."
+        }
+      ],
+      "medium": [
+        {
+          "question": "What is the purpose of the hidden state in an RNN?",
+          "answer": "It stores information from previous inputs so the model can use past context."
+        }
+      ],
+      "hard": [
+        {
+          "question": "Why do RNNs suffer from the vanishing gradient problem?",
+          "answer": "Because gradients become extremely small during backpropagation through many time steps, making it difficult to learn long-term dependencies."
+        }
+      ]
+    }
+  },
+  "lstm": {
+    "title": "Long Short-Term Memory (LSTM)",
+    "explanation": "Long Short-Term Memory (LSTM) is a special type of Recurrent Neural Network designed to overcome the vanishing gradient problem. It can remember important information over long sequences using memory cells and gates.",
+    "example": "Understanding the meaning of a long sentence by remembering information from its beginning.",
+    "key_points": [
+      "A specialized type of RNN.",
+      "Designed to solve the vanishing gradient problem.",
+      "Uses memory cells and gates to control information flow.",
+      "Can capture long-term dependencies in sequential data."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "Why was LSTM developed?",
+          "answer": "To overcome the vanishing gradient problem found in traditional RNNs."
+        }
+      ],
+      "medium": [
+        {
+          "question": "What is the purpose of the gates in an LSTM?",
+          "answer": "They control which information is kept, updated, or forgotten."
+        }
+      ],
+      "hard": [
+        {
+          "question": "How does LSTM improve over a traditional RNN?",
+          "answer": "Its memory cells and gates allow it to preserve important information over long sequences, making long-term learning much more effective."
+        }
+      ]
+    }
+  },
+  "transformers": {
+    "title": "Transformers",
+    "explanation": "Transformers are deep learning models designed to process sequences efficiently using the self-attention mechanism. They can analyze all words in a sentence simultaneously, making them faster and more effective than RNNs for many Natural Language Processing tasks.",
+    "example": "ChatGPT uses the Transformer architecture to understand and generate natural language.",
+    "key_points": [
+      "Uses the self-attention mechanism.",
+      "Processes all tokens in parallel instead of sequentially.",
+      "Captures long-range relationships efficiently.",
+      "Forms the foundation of modern large language models such as GPT."
+    ],
+    "practice_questions": {
+      "easy": [
+        {
+          "question": "What is the main mechanism used by Transformers?",
+          "answer": "Self-attention."
+        }
+      ],
+      "medium": [
+        {
+          "question": "Why are Transformers generally faster than RNNs?",
+          "answer": "Because they process all tokens simultaneously rather than one at a time."
+        }
+      ],
+      "hard": [
+        {
+          "question": "Why did Transformers largely replace RNNs in modern NLP?",
+          "answer": "Because they capture long-range dependencies more effectively, train faster through parallel processing, and achieve better performance on most NLP tasks."
+        }
+      ]
+    }
+  }
+}
