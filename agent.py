@@ -1,5 +1,6 @@
 import json
 import os
+import time
 
 from dotenv import load_dotenv
 from groq import Groq
@@ -18,7 +19,11 @@ api_key = os.getenv("GROQ_API_KEY")
 if not api_key:
     raise ValueError("GROQ_API_KEY was not found in the .env file.")
 
-client = Groq(api_key=api_key)
+client = Groq(
+    api_key=api_key,
+    max_retries=0,
+    timeout=30.0,
+)
 
 
 SYSTEM_INSTRUCTION = """
@@ -204,8 +209,109 @@ def execute_tool(function_name: str, arguments: dict) -> dict:
             "error": str(error),
         }
 
+def request_completion_with_retries():
+    """Call Groq and retry temporary API failures."""
+
+    maximum_attempts = 3
+
+    for attempt in range(1, maximum_attempts + 1):
+        try:
+            return client.chat.completions.create(
+                model="openai/gpt-oss-20b",
+                messages=messages,
+                tools=TOOLS,
+                tool_choice="auto",
+            )
+
+        except (
+            groq.APIConnectionError,
+            groq.RateLimitError,
+            groq.InternalServerError,
+        ) as error:
+
+            if attempt == maximum_attempts:
+                raise error
+
+            wait_seconds = 2 ** (attempt - 1)
+
+            print(
+                f"Temporary API error. "
+                f"Retrying in {wait_seconds} second(s)... "
+                f"Attempt {attempt + 1}/{maximum_attempts}"
+            )
+
+            time.sleep(wait_seconds)
+
 
 def ask_presentpro(user_message: str) -> str:
+    """Send one request to PresentPro and return its final response."""
+
+    messages.append(
+        {
+            "role": "user",
+            "content": user_message,
+        }
+    )
+
+    maximum_tool_rounds = 6
+
+    for _ in range(maximum_tool_rounds):
+        try:
+            response = request_completion_with_retries()
+
+        except groq.RateLimitError:
+            return (
+                "PresentPro is receiving too many requests right now. "
+                "Please wait a moment and try again."
+            )
+
+        except groq.APIConnectionError:
+            return (
+                "PresentPro could not connect to the AI service after "
+                "three attempts. Please check your connection and try again."
+            )
+
+        except groq.InternalServerError:
+            return (
+                "The AI service is temporarily unavailable. "
+                "PresentPro tried three times, but the service did not recover."
+            )
+
+        except groq.APIStatusError as error:
+            return (
+                "PresentPro received an API error "
+                f"with status code {error.status_code}."
+            )
+
+        assistant_message = response.choices[0].message
+        messages.append(assistant_message)
+
+        if not assistant_message.tool_calls:
+            return (
+                assistant_message.content
+                or "PresentPro did not return a text response."
+            )
+
+        for tool_call in assistant_message.tool_calls:
+            function_name = tool_call.function.name
+
+            try:
+                arguments = json.loads(tool_call.function.arguments)
+            except json.JSONDecodeError:
+                arguments = {}
+
+            tool_result = execute_tool(function_name, arguments)
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "name": function_name,
+                    "content": json.dumps(tool_result),
+                }
+            )
+
+    return "PresentPro could not complete the request. Please try again."
     """Send one request to PresentPro and return its final response."""
 
     messages.append(
