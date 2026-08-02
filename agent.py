@@ -2,6 +2,7 @@ import json
 import os
 import time
 
+import groq
 from dotenv import load_dotenv
 from groq import Groq
 
@@ -79,6 +80,9 @@ Behavior:
 13. Do not repeat information from the tool result in different wording.
 
 14. After a concise explanation, allow the user to ask for a deeper explanation.
+
+15. Stay focused on machine learning learning and presentation preparation.
+    Politely redirect requests that are unrelated to PresentPro's purpose.
 
 Examples:
 
@@ -189,6 +193,67 @@ messages = [
 ]
 
 
+def validate_user_message(user_message: str) -> tuple[bool, str]:
+    """Validate the user's message before sending it to the model."""
+
+    if not isinstance(user_message, str):
+        return False, "The request must be text."
+
+    cleaned_message = user_message.strip()
+
+    if not cleaned_message:
+        return False, "Please enter a request."
+
+    if len(cleaned_message) > 1000:
+        return (
+            False,
+            "Your request is too long. Please keep it under 1000 characters.",
+        )
+
+    return True, cleaned_message
+
+
+def validate_tool_arguments(
+    function_name: str,
+    arguments: dict,
+) -> tuple[bool, str]:
+    """Validate tool arguments before executing a function."""
+
+    if not isinstance(arguments, dict):
+        return False, "Tool arguments must be provided as an object."
+
+    topic = arguments.get("topic")
+
+    if not isinstance(topic, str) or not topic.strip():
+        return False, "A valid topic is required."
+
+    if len(topic.strip()) > 100:
+        return False, "The topic name is too long."
+
+    if function_name == "generate_outline":
+        duration = arguments.get("duration")
+
+        if not isinstance(duration, int):
+            return False, "The presentation duration must be an integer."
+
+        if duration < 1 or duration > 60:
+            return (
+                False,
+                "The presentation duration must be between 1 and 60 minutes.",
+            )
+
+    if function_name == "generate_practice_questions":
+        difficulty = arguments.get("difficulty")
+
+        if difficulty not in {"easy", "medium", "hard"}:
+            return (
+                False,
+                "Difficulty must be easy, medium, or hard.",
+            )
+
+    return True, ""
+
+
 def execute_tool(function_name: str, arguments: dict) -> dict:
     """Execute the tool selected by the AI model."""
 
@@ -200,6 +265,17 @@ def execute_tool(function_name: str, arguments: dict) -> dict:
             "error": f"Unknown tool: {function_name}",
         }
 
+    arguments_are_valid, validation_error = validate_tool_arguments(
+        function_name,
+        arguments,
+    )
+
+    if not arguments_are_valid:
+        return {
+            "success": False,
+            "error": validation_error,
+        }
+
     try:
         return function(**arguments)
 
@@ -208,6 +284,7 @@ def execute_tool(function_name: str, arguments: dict) -> dict:
             "success": False,
             "error": str(error),
         }
+
 
 def request_completion_with_retries():
     """Call Groq and retry temporary API failures."""
@@ -246,10 +323,15 @@ def request_completion_with_retries():
 def ask_presentpro(user_message: str) -> str:
     """Send one request to PresentPro and return its final response."""
 
+    message_is_valid, validated_message = validate_user_message(user_message)
+
+    if not message_is_valid:
+        return validated_message
+
     messages.append(
         {
             "role": "user",
-            "content": user_message,
+            "content": validated_message,
         }
     )
 
@@ -296,59 +378,17 @@ def ask_presentpro(user_message: str) -> str:
             function_name = tool_call.function.name
 
             try:
-                arguments = json.loads(tool_call.function.arguments)
+                arguments = json.loads(
+                    tool_call.function.arguments
+                )
+
             except json.JSONDecodeError:
                 arguments = {}
 
-            tool_result = execute_tool(function_name, arguments)
-
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": tool_call.id,
-                    "name": function_name,
-                    "content": json.dumps(tool_result),
-                }
+            tool_result = execute_tool(
+                function_name,
+                arguments,
             )
-
-    return "PresentPro could not complete the request. Please try again."
-    """Send one request to PresentPro and return its final response."""
-
-    messages.append(
-        {
-            "role": "user",
-            "content": user_message,
-        }
-    )
-
-    maximum_tool_rounds = 6
-
-    for _ in range(maximum_tool_rounds):
-        response = client.chat.completions.create(
-            model="openai/gpt-oss-20b",
-            messages=messages,
-            tools=TOOLS,
-            tool_choice="auto",
-        )
-
-        assistant_message = response.choices[0].message
-        messages.append(assistant_message)
-
-        if not assistant_message.tool_calls:
-            return (
-                assistant_message.content
-                or "PresentPro did not return a text response."
-            )
-
-        for tool_call in assistant_message.tool_calls:
-            function_name = tool_call.function.name
-
-            try:
-                arguments = json.loads(tool_call.function.arguments)
-            except json.JSONDecodeError:
-                arguments = {}
-
-            tool_result = execute_tool(function_name, arguments)
 
             messages.append(
                 {
@@ -379,16 +419,8 @@ def main() -> None:
             )
             break
 
-        if not user_message:
-            print("PresentPro: Please enter a request.")
-            continue
-
-        try:
-            answer = ask_presentpro(user_message)
-            print(f"\nPresentPro:\n{answer}\n")
-
-        except Exception as error:
-            print(f"\nAn error occurred: {error}\n")
+        answer = ask_presentpro(user_message)
+        print(f"\nPresentPro:\n{answer}\n")
 
 
 if __name__ == "__main__":
